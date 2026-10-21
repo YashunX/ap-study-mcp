@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ap-study-mcp"
+version = "0.1.0"
+description = "IPA公式過去問を年度・問番号で参照するローカルMCP"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["mcp>=1.30,<2", "httpx>=0.28,<1", "pypdf>=6.21,<7", "pypdfium2>=5.14,<6", "Pillow>=11,<13"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10"]
+
+[project.scripts]
+ap-study-mcp = "ap_study_mcp.server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+ap_study_mcp = ["catalog/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["integration: IPAからPDFを取得する実データ検証（明示実行）"]
+addopts = "-m 'not integration'"

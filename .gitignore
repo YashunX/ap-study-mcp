@@ -218,3 +218,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Downloaded exam source material and local outputs
+.cache/
+work/
+*.pdf
+*.png
+*.tmp
