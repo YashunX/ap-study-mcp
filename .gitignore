@@ -228,3 +228,7 @@ work/
 
 # Machine-local, project-scoped Codex MCP configuration
 /.codex/config.toml
+
+.vercel/
+.env.*
+.vercel

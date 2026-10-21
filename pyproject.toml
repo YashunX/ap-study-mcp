@@ -8,7 +8,7 @@ version = "0.2.0"
 description = "IPA公式過去問を年度・問番号で参照するローカルMCP"
 readme = "README.md"
 requires-python = ">=3.10"
-dependencies = ["mcp>=1.30,<2", "httpx>=0.28,<1", "pypdf>=6.21,<7", "pypdfium2>=5.14,<6", "Pillow>=11,<13"]
+dependencies = ["mcp>=1.30,<2", "httpx>=0.28,<1", "pypdf>=6.21,<7", "pypdfium2>=5.14,<6", "Pillow>=11,<13", "fastapi>=0.115,<1"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8,<10"]
