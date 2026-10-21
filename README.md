@@ -35,16 +35,32 @@ python3 -m venv .venv
 .venv/bin/python -m pip install -e '.[dev]'
 ```
 
-Codexに登録する場合は、このディレクトリで実行します。
+Codexでは、このリポジトリをプロジェクトとして開き、プロジェクト内だけでMCPを有効にします。
+リポジトリ直下に `.codex/config.toml` を作成し、次の絶対パスを自分のクローン先に置き換えて設定します。
+既存の設定がある場合は上書きせず、該当セクションを追加してください。
 
-```sh
-codex mcp add ap-study-mcp -- "$(pwd)/.venv/bin/ap-study-mcp"
+```toml
+[mcp_servers.ap-study-mcp]
+command = "/absolute/path/to/ap-study-mcp/.venv/bin/ap-study-mcp"
+enabled = true
+
+[mcp_servers.ap-study-mcp.env]
+AP_STUDY_CACHE_DIR = "/absolute/path/to/ap-study-mcp/.cache"
 ```
 
-登録後、MCP設定を再読み込みするかCodexを再起動して新しいチャットで使います。
-設定確認は `codex mcp get ap-study-mcp`、登録解除は `codex mcp remove ap-study-mcp` です。
+プロジェクト設定はCodexの信頼済みプロジェクトでのみ読み込まれます。
+このリポジトリをCodexで開き、内容を確認して信頼済みにしてください。
+設定後はCodexを再起動するかMCP設定を再読み込みし、このプロジェクト内で学習用チャットを開始します。
+
+リポジトリ内で `codex mcp get ap-study-mcp` が成功し、プロジェクト外で同じコマンドが
+「No MCP server named」となることを確認します。以前の手順でグローバル登録した場合は、先に
+`codex mcp remove ap-study-mcp` でグローバル登録を削除してください。
+プロジェクト限定運用では `codex mcp add` を使いません（グローバル登録になります）。
+
+`.codex/config.toml` はMac固有の絶対パスを含むためGit管理外です。
+解除する場合はこのファイルの `mcp_servers.ap-study-mcp` とその `env` セクションを削除してください。
 ローカルSTDIO方式なので、サーバーの常駐起動やクラウドへの公開は不要です。
-クローン先や仮想環境を移動・削除した場合は、インストールと登録をやり直してください。
+クローン先や仮想環境を移動・削除した場合は、インストールとパス設定をやり直してください。
 
 他のMCPクライアントでは、サーバーコマンドに `.venv/bin/ap-study-mcp` の絶対パスを指定します。
 

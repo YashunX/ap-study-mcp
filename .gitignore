@@ -225,3 +225,6 @@ work/
 *.pdf
 *.png
 *.tmp
+
+# Machine-local, project-scoped Codex MCP configuration
+/.codex/config.toml
