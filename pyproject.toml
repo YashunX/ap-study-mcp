@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ap-study-mcp"
-version = "0.1.0"
+version = "0.2.0"
 description = "IPA公式過去問を年度・問番号で参照するローカルMCP"
 readme = "README.md"
 requires-python = ">=3.10"

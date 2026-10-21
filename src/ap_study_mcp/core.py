@@ -47,10 +47,11 @@ def catalog() -> list[dict]:
 
 def resolve(year: str, season: str, section: str, question: int) -> dict:
     year_number = normalize_year(year)
-    season = {"秋": "autumn", "秋期": "autumn", "春": "spring", "春期": "spring"}.get(season, season)
+    season = {"秋": "autumn", "秋期": "autumn", "春": "spring", "春期": "spring",
+              "特別": "special", "特別試験": "special", "10月": "autumn"}.get(season, season)
     section = {"午前": "am", "午後": "pm"}.get(section, section)
-    if season not in ("spring", "autumn") or section not in ("am", "pm"):
-        raise ValueError("期は春期/秋期、区分は午前/午後で指定してください。")
+    if season not in ("spring", "autumn", "special") or section not in ("am", "pm"):
+        raise ValueError("期は春期/秋期/特別、区分は午前/午後で指定してください。")
     for exam in catalog():
         if (exam["year"], exam["season"], exam["section"]) == (year_number, season, section):
             if type(question) is not int or not 1 <= question <= exam["question_count"]:
@@ -129,13 +130,34 @@ def render_pages(path: Path, pages: list[int], expected_pages: int) -> list[byte
     return result
 
 
-def parse_answers(path: Path, count: int) -> dict[int, str]:
-    text = unicodedata.normalize("NFKC", "\n".join(p.extract_text() for p in PdfReader(path).pages))
-    pairs = re.findall(r"問\s*(\d+)\s*([アイウエ])\s*[TMS]", text)
-    answers = {int(number): answer for number, answer in pairs}
+def parse_answer_text(text: str, count: int) -> dict[int, str]:
+    text = unicodedata.normalize("NFKC", text)
+    # Older answer tables lack the T/M/S column and can split digits: 問2 1 ウ.
+    pairs = re.findall(r"問\s*(\d(?:\s*\d)*)\s*([アイウエ])(?=\s*(?:[TMS](?:\s|$)|問|$))", text)
+    answers = {int(re.sub(r"\s", "", number)): answer for number, answer in pairs}
     if len(pairs) != count or set(answers) != set(range(1, count + 1)):
         raise ValueError("公式解答の全問を一意に抽出できませんでした。推測せず原本を確認してください。")
     return answers
+
+
+def parse_answers(path: Path, count: int) -> dict[int, str]:
+    return parse_answer_text("\n".join(p.extract_text() for p in PdfReader(path).pages), count)
+
+
+def verified_answers(exam: dict, path: Path) -> dict[int, str]:
+    """Use a reviewed transcription only for explicitly catalogued image-only PDFs."""
+    if "answer_transcription" not in exam:
+        return parse_answers(path, exam["question_count"])
+    validate_pdf(path.read_bytes(), exam["documents"]["answers"]["sha256"])
+    if any(p.extract_text().strip() for p in PdfReader(path).pages):
+        raise ValueError("解答の書き起こしは画像のみの検証済みPDFに限ります。")
+    transcription = exam["answer_transcription"]
+    values = transcription["answers"]
+    if len(values) != exam["question_count"] or any(a not in ("ア", "イ", "ウ", "エ") for a in values):
+        raise ValueError("公式解答の書き起こしに欠落または不正な値があります。")
+    if not transcription.get("verification"):
+        raise ValueError("公式解答の書き起こしに検証記録がありません。")
+    return dict(enumerate(values, start=1))
 
 
 def question_data(exam: dict, question: int) -> tuple[dict, list[bytes]]:
@@ -152,7 +174,7 @@ def question_data(exam: dict, question: int) -> tuple[dict, list[bytes]]:
 
 def answer_data(exam: dict, question: int) -> dict:
     path = download(exam["documents"]["answers"])
-    answers = parse_answers(path, exam["question_count"])
+    answers = verified_answers(exam, path)
     return {"exam_id": exam["id"], "question": question, "official_answer": answers[question],
             "source": f"出典：IPA {exam['title']} 解答例 問{question}",
             "pdf_url": exam["documents"]["answers"]["url"],

@@ -26,7 +26,7 @@ def list_exams() -> list[dict]:
 
 @mcp.tool(annotations=READ_ONLY, structured_output=False)
 def get_question(year: str, season: str, question: int, section: str = "午前") -> list:
-    """問題の原本ページをPNG画像で取得。正答なし。year:2024/令和6年/R6、season:秋期/春期。"""
+    """問題の原本ページをPNG画像で取得。正答なし。year:2024/令和6年/R6、season:秋期/春期/特別。"""
     exam = resolve(year, season, section, question)
     metadata, images = question_data(exam, question)
     return [json.dumps(metadata, ensure_ascii=False), *[Image(data=data, format="png") for data in images]]
